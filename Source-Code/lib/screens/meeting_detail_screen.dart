@@ -155,6 +155,35 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
     }
   }
 
+  Future<void> _addActionItem() async {
+    final item = await showDialog<ActionItem>(
+      context: context,
+      builder: (_) => const _AddActionItemDialog(),
+    );
+    if (item == null || !mounted) return;
+
+    setState(() {
+      _meeting.actionItems.add(item);
+    });
+    try {
+      final meetings = await _storage.loadMeetings();
+      final idx = meetings.indexWhere((m) => m.id == _meeting.id);
+      if (idx != -1) {
+        meetings[idx] = _meeting;
+        await _storage.saveMeetings(meetings);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Action item added.')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save action item.')),
+      );
+    }
+  }
+
   Future<void> _confirmDelete() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -284,6 +313,15 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
               ],
             ),
             const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: _addActionItem,
+                icon: const Icon(Icons.add_task),
+                label: const Text('Add Action Item'),
+              ),
+            ),
+            const SizedBox(height: 8),
             if (_meeting.actionItems.isEmpty)
               Text(
                 'No action items for this meeting.',
@@ -362,6 +400,132 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
               Text(value, style: theme.textTheme.bodyLarge),
             ],
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AddActionItemDialog extends StatefulWidget {
+  const _AddActionItemDialog();
+
+  @override
+  State<_AddActionItemDialog> createState() => _AddActionItemDialogState();
+}
+
+class _AddActionItemDialogState extends State<_AddActionItemDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _taskController = TextEditingController();
+  final _assigneeController = TextEditingController();
+  DateTime? _deadline;
+
+  @override
+  void dispose() {
+    _taskController.dispose();
+    _assigneeController.dispose();
+    super.dispose();
+  }
+
+  String _formatDate(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  Future<void> _pickDeadline() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _deadline ?? now,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && mounted) {
+      setState(() => _deadline = picked);
+    }
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    Navigator.of(context).pop(
+      ActionItem(
+        title: _taskController.text.trim(),
+        assignee: _assigneeController.text.trim(),
+        deadline: _deadline == null ? '' : _formatDate(_deadline!),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return AlertDialog(
+      title: const Text('Add Action Item'),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: _taskController,
+                autofocus: true,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(
+                  labelText: 'Task',
+                  prefixIcon: Icon(Icons.task_alt),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Task is required';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _assigneeController,
+                textInputAction: TextInputAction.done,
+                decoration: const InputDecoration(
+                  labelText: 'Assignee',
+                  prefixIcon: Icon(Icons.person),
+                ),
+              ),
+              const SizedBox(height: 12),
+              InkWell(
+                onTap: _pickDeadline,
+                borderRadius: BorderRadius.circular(4),
+                child: InputDecorator(
+                  decoration: const InputDecoration(
+                    labelText: 'Deadline',
+                    prefixIcon: Icon(Icons.event),
+                  ),
+                  child: Text(
+                    _deadline == null
+                        ? 'Select deadline'
+                        : _formatDate(_deadline!),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: _deadline == null
+                          ? scheme.onSurfaceVariant
+                          : scheme.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: const Text('Save'),
         ),
       ],
     );
