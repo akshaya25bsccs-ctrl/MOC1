@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [87181ff] - 2026-12-31 12:57:08 IST
+
+- **Progression**: `8021ff5` --> `43cc37b` --> `87181ff`
+- **Old Commit Hash**: `8021ff5` (changelog commit: `43cc37b`)
+- **New Commit Hash**: `87181ff`
+- **Timestamp (IST)**: `2026-12-31 12:57:08 IST`
+- **Commit Message**: `13 decisions`
+
+### Progression Summary
+Decision section on MeetingDetailScreen now lists individual decisions.
+Added Add Decision dialog with input field and per-decision delete action.
+All decision additions and deletions are persisted to storage.
+
+### Keylogger Report
+Keylogger log contents were not read or committed.
+Session log files remain excluded from version control.
+Only detail screen and changelog changed.
+
+---
+
 ## [8021ff5] - 2026-12-31 12:55:37 IST
 
 - **Progression**: `a17ec2c` --> `8f45d8f` --> `8021ff5`
