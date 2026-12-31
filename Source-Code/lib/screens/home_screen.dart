@@ -4,6 +4,7 @@ import '../models/meeting.dart';
 import '../services/storage.dart';
 import 'create_meeting_screen.dart';
 import 'meeting_detail_screen.dart';
+import 'tracker_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -130,13 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildTabBody(ThemeData theme, ColorScheme scheme) {
     switch (_selectedIndex) {
       case 1:
-        return _placeholder(
-          theme,
-          scheme,
-          icon: Icons.checklist,
-          title: 'Tracker',
-          message: 'Action item tracker is coming soon.',
-        );
+        return const TrackerScreen();
       case 2:
         return _placeholder(
           theme,
