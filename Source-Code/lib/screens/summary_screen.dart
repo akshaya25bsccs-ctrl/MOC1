@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/meeting.dart';
 import '../services/storage.dart';
@@ -63,6 +64,36 @@ class _SummaryScreenState extends State<SummaryScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Summary copied to clipboard.')),
     );
+  }
+
+  Future<void> _emailSummary() async {
+    final meeting = _selected;
+    if (meeting == null) return;
+    final subject = 'Meeting Summary: ${meeting.title}';
+    final body = SummaryService.build(meeting);
+    final uri = Uri(
+      scheme: 'mailto',
+      queryParameters: {
+        'subject': subject,
+        'body': body,
+      },
+    );
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No email app available.')),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open email app.')),
+      );
+    }
   }
 
   @override
@@ -167,10 +198,24 @@ class _SummaryScreenState extends State<SummaryScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: _copySummary,
-            icon: const Icon(Icons.copy),
-            label: const Text('Copy Summary'),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: _copySummary,
+                  icon: const Icon(Icons.copy),
+                  label: const Text('Copy'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _emailSummary,
+                  icon: const Icon(Icons.email_outlined),
+                  label: const Text('Email'),
+                ),
+              ),
+            ],
           ),
         ],
       ),
