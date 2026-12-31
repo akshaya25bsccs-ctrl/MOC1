@@ -18,9 +18,11 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.light}) {
       elevation: 0,
     ),
     cardTheme: CardThemeData(
-      elevation: 1,
+      elevation: 0,
+      margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
     ),
     inputDecorationTheme: const InputDecorationTheme(

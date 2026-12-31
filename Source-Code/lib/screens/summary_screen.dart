@@ -131,21 +131,42 @@ class _SummaryScreenState extends State<SummaryScreen> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.summarize, size: 56, color: scheme.primary),
-              const SizedBox(height: 12),
-              Text('No meetings to summarize', style: theme.textTheme.titleLarge),
-              const SizedBox(height: 6),
-              Text(
-                'Create a meeting first, then its summary will appear here.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: scheme.outlineVariant),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircleAvatar(
+                  radius: 34,
+                  backgroundColor: scheme.primaryContainer,
+                  child: Icon(
+                    Icons.summarize,
+                    size: 34,
+                    color: scheme.onPrimaryContainer,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 16),
+                Text(
+                  'No meetings to summarize',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Create a meeting first, then its summary will appear here.',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -188,8 +209,8 @@ class _SummaryScreenState extends State<SummaryScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(16),
+              color: scheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(color: scheme.outlineVariant),
             ),
             child: SelectableText(
