@@ -4,6 +4,7 @@ import '../models/meeting.dart';
 import '../services/storage.dart';
 import 'create_meeting_screen.dart';
 import 'meeting_detail_screen.dart';
+import 'summary_screen.dart';
 import 'tracker_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -141,13 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case 1:
         return const TrackerScreen();
       case 2:
-        return _placeholder(
-          theme,
-          scheme,
-          icon: Icons.summarize,
-          title: 'Summary',
-          message: 'Meeting summaries are coming soon.',
-        );
+        return const SummaryScreen();
       default:
         return _buildBody(theme, scheme);
     }
