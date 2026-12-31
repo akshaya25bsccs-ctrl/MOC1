@@ -178,6 +178,51 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _statCard(
+    ThemeData theme,
+    ColorScheme scheme, {
+    required IconData icon,
+    required String label,
+    required int value,
+    required Color color,
+    required Color onColor,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: onColor, size: 26),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  '$value',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: onColor,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(color: onColor),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildBody(ThemeData theme, ColorScheme scheme) {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
@@ -239,8 +284,75 @@ class _HomeScreenState extends State<HomeScreen> {
                 meeting.notes.toLowerCase().contains(query);
           }).toList();
 
+    var pendingTotal = 0;
+    var overdueTotal = 0;
+    var completeTotal = 0;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    for (final meeting in _meetings) {
+      for (final item in meeting.actionItems) {
+        if (item.isDone) {
+          completeTotal++;
+          continue;
+        }
+        pendingTotal++;
+        final due = DateTime.tryParse(item.deadline.trim());
+        if (due != null) {
+          final dueDay = DateTime(due.year, due.month, due.day);
+          if (dueDay.isBefore(today)) overdueTotal++;
+        }
+      }
+    }
+
     return Column(
       children: [
+        GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          crossAxisCount: 2,
+          childAspectRatio: 2.4,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          children: [
+            _statCard(
+              theme,
+              scheme,
+              icon: Icons.event_note,
+              label: 'Meetings',
+              value: _meetings.length,
+              color: scheme.primaryContainer,
+              onColor: scheme.onPrimaryContainer,
+            ),
+            _statCard(
+              theme,
+              scheme,
+              icon: Icons.pending_actions,
+              label: 'Pending',
+              value: pendingTotal,
+              color: scheme.tertiaryContainer,
+              onColor: scheme.onTertiaryContainer,
+            ),
+            _statCard(
+              theme,
+              scheme,
+              icon: Icons.warning_amber_rounded,
+              label: 'Overdue',
+              value: overdueTotal,
+              color: scheme.errorContainer,
+              onColor: scheme.onErrorContainer,
+            ),
+            _statCard(
+              theme,
+              scheme,
+              icon: Icons.task_alt,
+              label: 'Complete',
+              value: completeTotal,
+              color: scheme.secondaryContainer,
+              onColor: scheme.onSecondaryContainer,
+            ),
+          ],
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: TextField(
