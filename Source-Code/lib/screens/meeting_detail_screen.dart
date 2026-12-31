@@ -41,6 +41,101 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
     }
   }
 
+  Future<void> _editNotes() async {
+    final controller = TextEditingController(text: _meeting.notes);
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Edit Notes'),
+          content: TextField(
+            controller: controller,
+            minLines: 4,
+            maxLines: 8,
+            autofocus: true,
+            decoration: const InputDecoration(
+              hintText: 'Write meeting notes...',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(controller.text.trim()),
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+    if (updated == null || !mounted) return;
+    setState(() {
+      _meeting.notes = updated;
+    });
+    try {
+      final meetings = await _storage.loadMeetings();
+      final idx = meetings.indexWhere((m) => m.id == _meeting.id);
+      if (idx != -1) {
+        meetings[idx] = _meeting;
+        await _storage.saveMeetings(meetings);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Notes updated.')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save notes.')),
+      );
+    }
+  }
+
+  Future<void> _confirmDelete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete Meeting?'),
+          content: Text(
+            'This will permanently delete "${_meeting.title}" and its action items.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      final meetings = await _storage.loadMeetings();
+      meetings.removeWhere((m) => m.id == _meeting.id);
+      await _storage.saveMeetings(meetings);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not delete meeting.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -48,7 +143,21 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
     final pending = _meeting.actionItems.where((item) => !item.isDone).length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Meeting Details')),
+      appBar: AppBar(
+        title: const Text('Meeting Details'),
+        actions: [
+          IconButton(
+            tooltip: 'Edit notes',
+            onPressed: _editNotes,
+            icon: const Icon(Icons.edit_note),
+          ),
+          IconButton(
+            tooltip: 'Delete meeting',
+            onPressed: _confirmDelete,
+            icon: const Icon(Icons.delete_outline),
+          ),
+        ],
+      ),
       body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
@@ -100,7 +209,7 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
               children: [
                 Expanded(child: _sectionTitle(theme, 'Action Items')),
                 Text(
-                  '${_meeting.actionItems.length} total Â· $pending pending',
+                  '${_meeting.actionItems.length} total | $pending pending',
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
