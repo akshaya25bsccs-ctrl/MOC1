@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bdf488b] - 2026-12-31 12:42:03 IST
+
+- **Progression**: `274c8f4` --> `5c2c898` --> `bdf488b`
+- **Old Commit Hash**: `274c8f4` (changelog commit: `5c2c898`)
+- **New Commit Hash**: `bdf488b`
+- **Timestamp (IST)**: `2026-12-31 12:42:03 IST`
+- **Commit Message**: `08 edit delete`
+
+### Progression Summary
+Added edit notes dialog to MeetingDetailScreen with persistence to storage.
+Added delete meeting action with confirmation dialog that removes the meeting and returns to Home.
+Home refreshes meeting list after returning from details.
+
+### Keylogger Report
+Keylogger log contents were not read or committed.
+Session log files remain excluded from version control.
+Only detail screen and changelog changed.
+
+---
+
 ## [274c8f4] - 2026-12-31 12:40:07 IST
 
 - **Progression**: `0b78d7d` --> `4df7db4` --> `274c8f4`
