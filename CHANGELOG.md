@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [60fe804] - 2026-12-31 13:11:57 IST
+
+- **Progression**: `4f79483` --> `64e4bc7` --> `60fe804`
+- **Old Commit Hash**: `4f79483` (changelog commit: `64e4bc7`)
+- **New Commit Hash**: `60fe804`
+- **Timestamp (IST)**: `2026-12-31 13:11:57 IST`
+- **Commit Message**: `18 summary service`
+
+### Progression Summary
+Added SummaryService in Source-Code/lib/services/summary.dart.
+Builds clean meeting summary text including details, notes, decisions and tasks.
+Each task includes assignee, deadline and pending/done status; added multi-meeting summary support.
+
+### Keylogger Report
+Keylogger log contents were not read or committed.
+Session log files remain excluded from version control.
+Only summary service and changelog changed.
+
+---
+
 ## [4f79483] - 2026-12-31 13:08:46 IST
 
 - **Progression**: `7a55085` --> `5cf957c` --> `4f79483`
