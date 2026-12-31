@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../models/meeting.dart';
 import '../services/storage.dart';
 
+enum _TrackerFilter { all, pending, done, overdue }
+
 class _TrackerTask {
   final Meeting meeting;
   final int meetingIndex;
@@ -30,6 +32,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
   List<_TrackerTask> _tasks = [];
   bool _loading = true;
   String? _error;
+  _TrackerFilter _filter = _TrackerFilter.all;
 
   @override
   void initState() {
@@ -63,17 +66,14 @@ class _TrackerScreenState extends State<TrackerScreen> {
       for (var m = 0; m < meetings.length; m++) {
         final meeting = meetings[m];
         for (var i = 0; i < meeting.actionItems.length; i++) {
-          final item = meeting.actionItems[i];
-          if (!item.isDone) {
-            tasks.add(
-              _TrackerTask(
-                meeting: meeting,
-                meetingIndex: m,
-                itemIndex: i,
-                item: item,
-              ),
-            );
-          }
+          tasks.add(
+            _TrackerTask(
+              meeting: meeting,
+              meetingIndex: m,
+              itemIndex: i,
+              item: meeting.actionItems[i],
+            ),
+          );
         }
       }
       tasks.sort((a, b) {
@@ -105,15 +105,21 @@ class _TrackerScreenState extends State<TrackerScreen> {
     }
   }
 
-  Future<void> _markDone(_TrackerTask task) async {
+  Future<void> _toggleTask(_TrackerTask task, bool value) async {
     try {
       final meetings = _meetings;
       final meeting = meetings[task.meetingIndex];
-      meeting.actionItems[task.itemIndex].isDone = true;
+      meeting.actionItems[task.itemIndex].isDone = value;
       await _storage.saveMeetings(meetings);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Completed "${task.item.title}".')),
+        SnackBar(
+          content: Text(
+            value
+                ? 'Completed "${task.item.title}".'
+                : 'Reopened "${task.item.title}".',
+          ),
+        ),
       );
       await _loadTasks();
     } catch (_) {
@@ -121,6 +127,47 @@ class _TrackerScreenState extends State<TrackerScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Could not update task.')),
       );
+    }
+  }
+
+  List<_TrackerTask> get _filteredTasks {
+    switch (_filter) {
+      case _TrackerFilter.pending:
+        return _tasks.where((t) => !t.item.isDone).toList();
+      case _TrackerFilter.done:
+        return _tasks.where((t) => t.item.isDone).toList();
+      case _TrackerFilter.overdue:
+        return _tasks
+            .where((t) => !t.item.isDone && _isOverdue(t.item))
+            .toList();
+      case _TrackerFilter.all:
+        return _tasks;
+    }
+  }
+
+  String _filterLabel(_TrackerFilter filter) {
+    switch (filter) {
+      case _TrackerFilter.all:
+        return 'All';
+      case _TrackerFilter.pending:
+        return 'Pending';
+      case _TrackerFilter.done:
+        return 'Done';
+      case _TrackerFilter.overdue:
+        return 'Overdue';
+    }
+  }
+
+  String _emptyMessage() {
+    switch (_filter) {
+      case _TrackerFilter.pending:
+        return 'All action items are completed.';
+      case _TrackerFilter.done:
+        return 'No completed tasks yet.';
+      case _TrackerFilter.overdue:
+        return 'No overdue tasks.';
+      case _TrackerFilter.all:
+        return 'Add action items from a meeting to see them here.';
     }
   }
 
@@ -155,172 +202,187 @@ class _TrackerScreenState extends State<TrackerScreen> {
       );
     }
 
-    if (_tasks.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: _loadTasks,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            SizedBox(
-              height: MediaQuery.of(context).size.height * 0.6,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.task_alt, size: 56, color: scheme.primary),
-                    const SizedBox(height: 12),
-                    Text(
-                      'No pending tasks',
-                      style: theme.textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'All action items are completed.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final overdueCount = _tasks.where((t) => _isOverdue(t.item)).length;
+    final pendingCount = _tasks.where((t) => !t.item.isDone).length;
+    final overdueCount =
+        _tasks.where((t) => !t.item.isDone && _isOverdue(t.item)).length;
+    final filtered = _filteredTasks;
 
     return RefreshIndicator(
       onRefresh: _loadTasks,
-      child: ListView.separated(
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-        itemCount: _tasks.length + 1,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(
-                children: [
-                  Text(
-                    '${_tasks.length} pending',
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const Spacer(),
-                  if (overdueCount > 0)
-                    Text(
-                      '$overdueCount overdue',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: scheme.error,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                ],
+        children: [
+          Row(
+            children: [
+              Text(
+                '$pendingCount pending',
+                style: theme.textTheme.titleMedium,
               ),
-            );
-          }
-
-          final task = _tasks[index - 1];
-          final item = task.item;
-          final overdue = _isOverdue(item);
-          return Card(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(4, 6, 12, 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Checkbox(
-                    value: false,
-                    onChanged: (value) {
-                      if (value == true) _markDone(task);
+              const Spacer(),
+              if (overdueCount > 0)
+                Text(
+                  '$overdueCount overdue',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: scheme.error,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: _TrackerFilter.values.map((filter) {
+                final selected = _filter == filter;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(_filterLabel(filter)),
+                    selected: selected,
+                    onSelected: (_) {
+                      setState(() => _filter = filter);
                     },
                   ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Column(
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (filtered.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 48),
+              child: Column(
+                children: [
+                  Icon(Icons.task_alt, size: 56, color: scheme.primary),
+                  const SizedBox(height: 12),
+                  Text(
+                    'No tasks',
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _emptyMessage(),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            ...filtered.map((task) {
+              final item = task.item;
+              final overdue = _isOverdue(item);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 6, 12, 10),
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 10),
-                        Text(
-                          item.title,
-                          style: theme.textTheme.titleMedium,
+                        Checkbox(
+                          value: item.isDone,
+                          onChanged: (value) {
+                            _toggleTask(task, value ?? false);
+                          },
                         ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.event_note,
-                              size: 15,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: Text(
-                                task.meeting.title,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 10),
+                              Text(
+                                item.title,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  decoration: item.isDone
+                                      ? TextDecoration.lineThrough
+                                      : TextDecoration.none,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.person,
-                              size: 15,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: Text(
-                                item.assignee.isEmpty
-                                    ? 'Unassigned'
-                                    : item.assignee,
-                                style: theme.textTheme.bodySmall,
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.event_note,
+                                    size: 15,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Expanded(
+                                    child: Text(
+                                      task.meeting.title,
+                                      style:
+                                          theme.textTheme.bodySmall?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Icon(
-                              overdue
-                                  ? Icons.warning_amber_rounded
-                                  : Icons.calendar_today,
-                              size: 15,
-                              color: overdue
-                                  ? scheme.error
-                                  : scheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: Text(
-                                item.deadline.isEmpty
-                                    ? 'No deadline'
-                                    : overdue
-                                        ? 'Due ${item.deadline} (Overdue)'
-                                        : 'Due ${item.deadline}',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: overdue ? scheme.error : null,
-                                  fontWeight:
-                                      overdue ? FontWeight.bold : null,
-                                ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.person,
+                                    size: 15,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Expanded(
+                                    child: Text(
+                                      item.assignee.isEmpty
+                                          ? 'Unassigned'
+                                          : item.assignee,
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  Icon(
+                                    overdue
+                                        ? Icons.warning_amber_rounded
+                                        : Icons.calendar_today,
+                                    size: 15,
+                                    color: overdue
+                                        ? scheme.error
+                                        : scheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Expanded(
+                                    child: Text(
+                                      item.deadline.isEmpty
+                                          ? 'No deadline'
+                                          : overdue
+                                              ? 'Due ${item.deadline} (Overdue)'
+                                              : 'Due ${item.deadline}',
+                                      style:
+                                          theme.textTheme.bodySmall?.copyWith(
+                                        color: overdue ? scheme.error : null,
+                                        fontWeight:
+                                            overdue ? FontWeight.bold : null,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ],
-              ),
-            ),
-          );
-        },
+                ),
+              );
+            }),
+        ],
       ),
     );
   }
