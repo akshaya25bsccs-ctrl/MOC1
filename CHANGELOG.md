@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b2a75e6] - 2026-12-31 12:17:23 IST
+
+- **Progression**: `151be50` --> `b2a75e6`
+- **Old Commit Hash**: `151be50`
+- **New Commit Hash**: `b2a75e6`
+- **Timestamp (IST)**: `2026-12-31 12:17:23 IST`
+- **Commit Message**: `03 template structure`
+
+### Progression Summary
+Moved the Flutter app from the repository root into Source-Code/ to match the common template layout.
+Added template workflow files: .agents, setup, assets, CHANGELOG.md, opencode.json and PROMPT.md.
+Resolved merge-conflict markers in setup docs and ignored the nested greatest/ template clone.
+Kept apk/.gitkeep and the existing MeetingMemo theme and dependencies intact.
+
+### Keylogger Report
+Keylogger log contents were not read or committed.
+Session log files were excluded from version control via .gitignore.
+The commit contains only template structure and source code changes.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
