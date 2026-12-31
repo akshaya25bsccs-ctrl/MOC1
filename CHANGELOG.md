@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8374595] - 2026-12-31 12:33:21 IST
+
+- **Progression**: `1d40b35` --> `10e96f9` --> `8374595`
+- **Old Commit Hash**: `1d40b35` (changelog commit: `10e96f9`)
+- **New Commit Hash**: `8374595`
+- **Timestamp (IST)**: `2026-12-31 12:33:21 IST`
+- **Commit Message**: `05 home`
+
+### Progression Summary
+Added HomeScreen listing meetings with title, date and pending action count.
+Loads meetings from MeetingStorage with loading, empty and error states plus refresh support.
+Wired HomeScreen as the app home and added a New Meeting button with updated widget test.
+
+### Keylogger Report
+Keylogger log contents were not read or committed.
+Session log files remain excluded from version control.
+Only home screen, main entry, widget test and changelog changed.
+
+---
+
 ## [1d40b35] - 2026-12-31 12:30:31 IST
 
 - **Progression**: `1e82c47` --> `517d8b1` --> `1d40b35`
