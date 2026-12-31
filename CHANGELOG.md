@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8c72f6e] - 2026-12-31 13:17:59 IST
+
+- **Progression**: `f08b4e7` --> `308b807` --> `8c72f6e`
+- **Old Commit Hash**: `f08b4e7` (changelog commit: `308b807`)
+- **New Commit Hash**: `8c72f6e`
+- **Timestamp (IST)**: `2026-12-31 13:17:59 IST`
+- **Commit Message**: `20 email`
+
+### Progression Summary
+Added Email button on SummaryScreen using url_launcher.
+Opens a mailto link with the selected meeting title as subject and generated summary as body.
+Shows snackbars when no email app is available or launch fails.
+
+### Keylogger Report
+Keylogger log contents were not read or committed.
+Session log files remain excluded from version control.
+Only summary screen and changelog changed.
+
+---
+
 ## [f08b4e7] - 2026-12-31 13:15:25 IST
 
 - **Progression**: `60fe804` --> `b244126` --> `f08b4e7`
