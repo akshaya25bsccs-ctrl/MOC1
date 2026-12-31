@@ -1,6 +1,7 @@
 ﻿import 'package:material_ui/material_ui.dart';
 
 import '../models/meeting.dart';
+import '../services/parser.dart';
 import '../services/storage.dart';
 
 class MeetingDetailScreen extends StatefulWidget {
@@ -90,6 +91,66 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Could not save notes.')),
+      );
+    }
+  }
+
+  Future<void> _autoSeparate() async {
+    final parsed = NotesParser.parse(_meeting.notes);
+    if (parsed.decisions.isEmpty && parsed.actionItems.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No decisions or action items found. Use lines starting with decided, decision, todo, task or action.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      if (parsed.decisions.isNotEmpty) {
+        final existing = _meeting.decision
+            .split(RegExp(r'\r?\n'))
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+        for (final decision in parsed.decisions) {
+          if (!existing.contains(decision)) {
+            existing.add(decision);
+          }
+        }
+        _meeting.decision = existing.join('\n');
+      }
+      final existingTitles =
+          _meeting.actionItems.map((item) => item.title.toLowerCase()).toSet();
+      for (final item in parsed.actionItems) {
+        if (existingTitles.add(item.title.toLowerCase())) {
+          _meeting.actionItems.add(item);
+        }
+      }
+    });
+
+    try {
+      final meetings = await _storage.loadMeetings();
+      final idx = meetings.indexWhere((m) => m.id == _meeting.id);
+      if (idx != -1) {
+        meetings[idx] = _meeting;
+        await _storage.saveMeetings(meetings);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Separated ${parsed.decisions.length} decision(s) and ${parsed.actionItems.length} action item(s).',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save separated items.')),
       );
     }
   }
@@ -184,6 +245,12 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
             Text(
               _meeting.notes.isEmpty ? 'No notes recorded.' : _meeting.notes,
               style: theme.textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _autoSeparate,
+              icon: const Icon(Icons.auto_awesome),
+              label: const Text('Auto Separate'),
             ),
             const SizedBox(height: 20),
             _sectionTitle(theme, 'Decision'),
