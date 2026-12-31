@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e20aba6] - 2026-12-31 12:45:37 IST
+
+- **Progression**: `bdf488b` --> `e75a3dc` --> `e20aba6`
+- **Old Commit Hash**: `bdf488b` (changelog commit: `e75a3dc`)
+- **New Commit Hash**: `e20aba6`
+- **Timestamp (IST)**: `2026-12-31 12:45:37 IST`
+- **Commit Message**: `09  parser`
+
+### Progression Summary
+Added NotesParser in Source-Code/lib/services/parser.dart.
+Lines containing decided or decision are collected as decisions.
+Lines containing todo, task or action become ActionItem entries with simple prefix cleanup.
+
+### Keylogger Report
+Keylogger log contents were not read or committed.
+Session log files remain excluded from version control.
+Only the parser service and changelog changed.
+
+---
+
 ## [bdf488b] - 2026-12-31 12:42:03 IST
 
 - **Progression**: `274c8f4` --> `5c2c898` --> `bdf488b`
