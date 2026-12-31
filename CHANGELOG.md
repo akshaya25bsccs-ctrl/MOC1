@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f08b4e7] - 2026-12-31 13:15:25 IST
+
+- **Progression**: `60fe804` --> `b244126` --> `f08b4e7`
+- **Old Commit Hash**: `60fe804` (changelog commit: `b244126`)
+- **New Commit Hash**: `f08b4e7`
+- **Timestamp (IST)**: `2026-12-31 13:15:25 IST`
+- **Commit Message**: `19 summary screen`
+
+### Progression Summary
+Added SummaryScreen with meeting dropdown, generated summary text and Copy Summary button.
+Copy uses Clipboard and shows a snackbar confirmation.
+Handles loading, error, empty states and refresh; wired to Home Summary tab.
+
+### Keylogger Report
+Keylogger log contents were not read or committed.
+Session log files remain excluded from version control.
+Only summary screen, home screen and changelog changed.
+
+---
+
 ## [60fe804] - 2026-12-31 13:11:57 IST
 
 - **Progression**: `4f79483` --> `64e4bc7` --> `60fe804`
