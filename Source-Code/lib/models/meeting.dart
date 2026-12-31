@@ -50,6 +50,7 @@ class Meeting {
   String date;
   String attendees;
   String notes;
+  String decision;
   List<ActionItem> actionItems;
 
   Meeting({
@@ -58,6 +59,7 @@ class Meeting {
     this.date = '',
     this.attendees = '',
     this.notes = '',
+    this.decision = '',
     List<ActionItem>? actionItems,
   }) : actionItems = actionItems ?? <ActionItem>[];
 
@@ -68,6 +70,7 @@ class Meeting {
       'date': date,
       'attendees': attendees,
       'notes': notes,
+      'decision': decision,
       'actionItems': actionItems.map((item) => item.toMap()).toList(),
     };
   }
@@ -90,6 +93,7 @@ class Meeting {
       date: map['date'] as String? ?? '',
       attendees: map['attendees'] as String? ?? '',
       notes: map['notes'] as String? ?? '',
+      decision: map['decision'] as String? ?? '',
       actionItems: items,
     );
   }
@@ -100,6 +104,7 @@ class Meeting {
     String? date,
     String? attendees,
     String? notes,
+    String? decision,
     List<ActionItem>? actionItems,
   }) {
     return Meeting(
@@ -108,6 +113,7 @@ class Meeting {
       date: date ?? this.date,
       attendees: attendees ?? this.attendees,
       notes: notes ?? this.notes,
+      decision: decision ?? this.decision,
       actionItems: actionItems ?? this.actionItems,
     );
   }

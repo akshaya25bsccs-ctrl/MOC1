@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/meeting.dart';
 import '../services/storage.dart';
 import 'create_meeting_screen.dart';
+import 'meeting_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -57,6 +58,15 @@ class _HomeScreenState extends State<HomeScreen> {
     if (created == true) {
       await _loadMeetings();
     }
+  }
+
+  Future<void> _openMeeting(Meeting meeting) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => MeetingDetailScreen(meeting: meeting),
+      ),
+    );
+    await _loadMeetings();
   }
 
   @override
@@ -147,6 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
           final pending = _pendingCount(meeting);
           return Card(
             child: ListTile(
+              onTap: () => _openMeeting(meeting),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 8,

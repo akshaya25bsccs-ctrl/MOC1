@@ -15,6 +15,7 @@ class _CreateMeetingScreenState extends State<CreateMeetingScreen> {
   final _titleController = TextEditingController();
   final _participantsController = TextEditingController();
   final _notesController = TextEditingController();
+  final _decisionController = TextEditingController();
   final MeetingStorage _storage = MeetingStorage();
 
   DateTime? _selectedDate;
@@ -25,6 +26,7 @@ class _CreateMeetingScreenState extends State<CreateMeetingScreen> {
     _titleController.dispose();
     _participantsController.dispose();
     _notesController.dispose();
+    _decisionController.dispose();
     super.dispose();
   }
 
@@ -68,6 +70,7 @@ class _CreateMeetingScreenState extends State<CreateMeetingScreen> {
         date: _formatDate(_selectedDate!),
         attendees: _participantsController.text.trim(),
         notes: _notesController.text.trim(),
+        decision: _decisionController.text.trim(),
       );
       final existing = await _storage.loadMeetings();
       existing.add(meeting);
@@ -156,6 +159,19 @@ class _CreateMeetingScreenState extends State<CreateMeetingScreen> {
                     hintText: 'Agenda, decisions and discussion points',
                     alignLabelWithHint: true,
                     prefixIcon: Icon(Icons.notes),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _decisionController,
+                  minLines: 2,
+                  maxLines: 4,
+                  textInputAction: TextInputAction.newline,
+                  decoration: const InputDecoration(
+                    labelText: 'Decision',
+                    hintText: 'Key decisions made in the meeting',
+                    alignLabelWithHint: true,
+                    prefixIcon: Icon(Icons.gavel),
                   ),
                 ),
                 const SizedBox(height: 24),
