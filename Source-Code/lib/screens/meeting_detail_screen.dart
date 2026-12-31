@@ -226,6 +226,41 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
     }
   }
 
+  bool _isOverdue(ActionItem item) {
+    if (item.isDone || item.deadline.trim().isEmpty) return false;
+    final deadline = DateTime.tryParse(item.deadline.trim());
+    if (deadline == null) return false;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final due = DateTime(deadline.year, deadline.month, deadline.day);
+    return due.isBefore(today);
+  }
+
+  Future<void> _deleteActionItem(int index) async {
+    final removed = _meeting.actionItems.removeAt(index);
+    setState(() {});
+    try {
+      final meetings = await _storage.loadMeetings();
+      final idx = meetings.indexWhere((m) => m.id == _meeting.id);
+      if (idx != -1) {
+        meetings[idx] = _meeting;
+        await _storage.saveMeetings(meetings);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Deleted "${removed.title}".')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _meeting.actionItems.insert(index, removed);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not delete action item.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -332,13 +367,7 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
             else
               ...List.generate(_meeting.actionItems.length, (index) {
                 final item = _meeting.actionItems[index];
-                final subtitleParts = <String>[];
-                if (item.assignee.isNotEmpty) {
-                  subtitleParts.add('Assignee: ${item.assignee}');
-                }
-                if (item.deadline.isNotEmpty) {
-                  subtitleParts.add('Due: ${item.deadline}');
-                }
+                final overdue = _isOverdue(item);
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: CheckboxListTile(
@@ -352,9 +381,32 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
                             : TextDecoration.none,
                       ),
                     ),
-                    subtitle: subtitleParts.isEmpty
+                    subtitle: (item.assignee.isEmpty && item.deadline.isEmpty)
                         ? null
-                        : Text(subtitleParts.join(' Â· ')),
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (item.assignee.isNotEmpty)
+                                Text('Assignee: ${item.assignee}'),
+                              if (item.deadline.isNotEmpty)
+                                Text(
+                                  overdue
+                                      ? 'Due: ${item.deadline} (Overdue)'
+                                      : 'Due: ${item.deadline}',
+                                  style: overdue
+                                      ? TextStyle(
+                                          color: scheme.error,
+                                          fontWeight: FontWeight.w600,
+                                        )
+                                      : null,
+                                ),
+                            ],
+                          ),
+                    secondary: IconButton(
+                      tooltip: 'Delete action item',
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _deleteActionItem(index),
+                    ),
                     controlAffinity: ListTileControlAffinity.leading,
                   ),
                 );
