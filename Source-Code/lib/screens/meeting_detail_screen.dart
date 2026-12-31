@@ -226,6 +226,89 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
     }
   }
 
+  List<String> get _decisions => _meeting.decision
+      .split(RegExp(r'\r?\n'))
+      .map((e) => e.trim())
+      .where((e) => e.isNotEmpty)
+      .toList();
+
+  Future<void> _persistMeeting(String errorMessage) async {
+    try {
+      final meetings = await _storage.loadMeetings();
+      final idx = meetings.indexWhere((m) => m.id == _meeting.id);
+      if (idx != -1) {
+        meetings[idx] = _meeting;
+        await _storage.saveMeetings(meetings);
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(errorMessage)),
+      );
+    }
+  }
+
+  Future<void> _addDecision() async {
+    final controller = TextEditingController();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Add Decision'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 4,
+            decoration: const InputDecoration(
+              labelText: 'Decision',
+              hintText: 'What was decided?',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(controller.text.trim()),
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+    if (value == null || value.isEmpty || !mounted) return;
+
+    final decisions = _decisions;
+    if (!decisions.contains(value)) {
+      decisions.add(value);
+    }
+    setState(() {
+      _meeting.decision = decisions.join('\n');
+    });
+    await _persistMeeting('Could not save decision.');
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Decision added.')),
+    );
+  }
+
+  Future<void> _deleteDecision(int index) async {
+    final decisions = _decisions;
+    if (index < 0 || index >= decisions.length) return;
+    final removed = decisions.removeAt(index);
+    setState(() {
+      _meeting.decision = decisions.join('\n');
+    });
+    await _persistMeeting('Could not delete decision.');
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Deleted decision: $removed')),
+    );
+  }
+
   bool _isOverdue(ActionItem item) {
     if (item.isDone || item.deadline.trim().isEmpty) return false;
     final deadline = DateTime.tryParse(item.deadline.trim());
@@ -319,20 +402,49 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
             const SizedBox(height: 20),
             _sectionTitle(theme, 'Decision'),
             const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: scheme.secondaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                _meeting.decision.isEmpty
-                    ? 'No decision recorded.'
-                    : _meeting.decision,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: scheme.onSecondaryContainer,
+            if (_decisions.isEmpty)
+              Text(
+                'No decision recorded.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
+              )
+            else
+              ...List.generate(_decisions.length, (index) {
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
+                  decoration: BoxDecoration(
+                    color: scheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _decisions[index],
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: scheme.onSecondaryContainer,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Delete decision',
+                        icon: const Icon(Icons.delete_outline),
+                        color: scheme.onSecondaryContainer,
+                        onPressed: () => _deleteDecision(index),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: _addDecision,
+                icon: const Icon(Icons.add),
+                label: const Text('Add Decision'),
               ),
             ),
             const SizedBox(height: 20),
