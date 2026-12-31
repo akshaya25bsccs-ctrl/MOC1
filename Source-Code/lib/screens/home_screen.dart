@@ -17,6 +17,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Meeting> _meetings = [];
   bool _loading = true;
   String? _error;
+  int _selectedIndex = 0;
 
   @override
   void initState() {
@@ -76,20 +77,105 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('MeetingMemo'),
+        title: Text(
+          _selectedIndex == 0
+              ? 'MeetingMemo'
+              : _selectedIndex == 1
+                  ? 'Tracker'
+                  : 'Summary',
+        ),
         actions: [
-          IconButton(
-            tooltip: 'Refresh',
-            onPressed: _loading ? null : _loadMeetings,
-            icon: const Icon(Icons.refresh),
+          if (_selectedIndex == 0)
+            IconButton(
+              tooltip: 'Refresh',
+              onPressed: _loading ? null : _loadMeetings,
+              icon: const Icon(Icons.refresh),
+            ),
+        ],
+      ),
+      body: _buildTabBody(theme, scheme),
+      floatingActionButton: _selectedIndex == 0
+          ? FloatingActionButton.extended(
+              onPressed: _onNewMeeting,
+              icon: const Icon(Icons.add),
+              label: const Text('New Meeting'),
+            )
+          : null,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.event_note_outlined),
+            selectedIcon: Icon(Icons.event_note),
+            label: 'Meeting',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.checklist_outlined),
+            selectedIcon: Icon(Icons.checklist),
+            label: 'Tracker',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.summarize_outlined),
+            selectedIcon: Icon(Icons.summarize),
+            label: 'Summary',
           ),
         ],
       ),
-      body: _buildBody(theme, scheme),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _onNewMeeting,
-        icon: const Icon(Icons.add),
-        label: const Text('New Meeting'),
+    );
+  }
+
+  Widget _buildTabBody(ThemeData theme, ColorScheme scheme) {
+    switch (_selectedIndex) {
+      case 1:
+        return _placeholder(
+          theme,
+          scheme,
+          icon: Icons.checklist,
+          title: 'Tracker',
+          message: 'Action item tracker is coming soon.',
+        );
+      case 2:
+        return _placeholder(
+          theme,
+          scheme,
+          icon: Icons.summarize,
+          title: 'Summary',
+          message: 'Meeting summaries are coming soon.',
+        );
+      default:
+        return _buildBody(theme, scheme);
+    }
+  }
+
+  Widget _placeholder(
+    ThemeData theme,
+    ColorScheme scheme, {
+    required IconData icon,
+    required String title,
+    required String message,
+  }) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 56, color: scheme.primary),
+            const SizedBox(height: 12),
+            Text(title, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 6),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
