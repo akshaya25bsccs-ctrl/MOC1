@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4f79483] - 2026-12-31 13:08:46 IST
+
+- **Progression**: `7a55085` --> `5cf957c` --> `4f79483`
+- **Old Commit Hash**: `7a55085` (changelog commit: `5cf957c`)
+- **New Commit Hash**: `4f79483`
+- **Timestamp (IST)**: `2026-12-31 13:08:46 IST`
+- **Commit Message**: `17 search`
+
+### Progression Summary
+Added search bar to Home meetings tab.
+Filters meetings case-insensitively by title, participants and notes.
+Includes clear button and no-results message while preserving pull-to-refresh.
+
+### Keylogger Report
+Keylogger log contents were not read or committed.
+Session log files remain excluded from version control.
+Only home screen and changelog changed.
+
+---
+
 ## [7a55085] - 2026-12-31 13:05:22 IST
 
 - **Progression**: `f86e9d0` --> `ff2ed58` --> `7a55085`
