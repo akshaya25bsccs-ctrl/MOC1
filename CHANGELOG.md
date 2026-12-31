@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [274c8f4] - 2026-12-31 12:40:07 IST
+
+- **Progression**: `0b78d7d` --> `4df7db4` --> `274c8f4`
+- **Old Commit Hash**: `0b78d7d` (changelog commit: `4df7db4`)
+- **New Commit Hash**: `274c8f4`
+- **Timestamp (IST)**: `2026-12-31 12:40:07 IST`
+- **Commit Message**: `07 details`
+
+### Progression Summary
+Added MeetingDetailScreen showing title, date, participants, notes, decision and action items.
+Action items can be marked done from details and changes persist to storage.
+Added decision field to Meeting model and create form; Home cards now open details on tap.
+
+### Keylogger Report
+Keylogger log contents were not read or committed.
+Session log files remain excluded from version control.
+Only meeting model, detail screen, home/create screens and changelog changed.
+
+---
+
 ## [0b78d7d] - 2026-12-31 12:35:49 IST
 
 - **Progression**: `8374595` --> `56de872` --> `0b78d7d`
