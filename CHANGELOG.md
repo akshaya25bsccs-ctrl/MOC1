@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8021ff5] - 2026-12-31 12:55:37 IST
+
+- **Progression**: `a17ec2c` --> `8f45d8f` --> `8021ff5`
+- **Old Commit Hash**: `a17ec2c` (changelog commit: `8f45d8f`)
+- **New Commit Hash**: `8021ff5`
+- **Timestamp (IST)**: `2026-12-31 12:55:37 IST`
+- **Commit Message**: `12 task actions`
+
+### Progression Summary
+Action items now support checkbox completion, per-item delete and overdue detection.
+Overdue deadlines are highlighted in red with an Overdue label and completion state is saved.
+Deleting an action item persists to storage and restores the item if saving fails.
+
+### Keylogger Report
+Keylogger log contents were not read or committed.
+Session log files remain excluded from version control.
+Only detail screen and changelog changed.
+
+---
+
 ## [a17ec2c] - 2026-12-31 12:52:56 IST
 
 - **Progression**: `83c1eb3` --> `35e323a` --> `a17ec2c`
