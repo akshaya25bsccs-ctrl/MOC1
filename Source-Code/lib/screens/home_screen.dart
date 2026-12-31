@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/meeting.dart';
 import '../services/storage.dart';
+import 'create_meeting_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -47,10 +48,15 @@ class _HomeScreenState extends State<HomeScreen> {
     return meeting.actionItems.where((item) => !item.isDone).length;
   }
 
-  void _onNewMeeting() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('New meeting form coming soon.')),
+  Future<void> _onNewMeeting() async {
+    final created = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => const CreateMeetingScreen(),
+      ),
     );
+    if (created == true) {
+      await _loadMeetings();
+    }
   }
 
   @override
